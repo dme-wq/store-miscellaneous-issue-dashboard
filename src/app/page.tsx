@@ -231,6 +231,7 @@ export default function PersonIssueDashboard() {
   const [selMachineID, setSelMachineID] = useState("__all__");
   const [selItem, setSelItem] = useState("__all__");
   const [selPerson, setSelPerson] = useState("__all__");
+  const [selVendor, setSelVendor] = useState("__all__");
   const [selRKD, setSelRKD] = useState("__all__");
   const [dateStart, setDateStart] = useState("");
   const [dateEnd, setDateEnd] = useState("");
@@ -378,6 +379,7 @@ export default function PersonIssueDashboard() {
     setData([]);
     setPasscode("");
     setSelPerson("__all__");
+    setSelVendor("__all__");
     setLoginError(null);
   };
 
@@ -419,6 +421,7 @@ export default function PersonIssueDashboard() {
   const machineIDOpts = useMemo(() => uniq("Machine ID"), [data]);
   const itemOpts = useMemo(() => uniq("Item Name"), [data]);
   const personOpts = useMemo(() => uniq("Person Filling Name"), [data]);
+  const vendorOpts = useMemo(() => uniq("Vendor Name"), [data]);
   const rkdOpts = useMemo(() => uniq("Store RKD Number"), [data]);
 
   // ── Filter + sort ────────────────────────────────────────────────────────
@@ -429,6 +432,7 @@ export default function PersonIssueDashboard() {
     if (selMachineID !== "__all__") r = r.filter((x) => x["Machine ID"]?.trim() === selMachineID);
     if (selItem !== "__all__") r = r.filter((x) => x["Item Name"]?.trim() === selItem);
     if (isAdmin && selPerson !== "__all__") r = r.filter((x) => x["Person Filling Name"]?.trim() === selPerson);
+    if (isAdmin && selVendor !== "__all__") r = r.filter((x) => x["Vendor Name"]?.trim() === selVendor);
     if (selRKD !== "__all__") r = r.filter((x) => x["Store RKD Number"]?.trim() === selRKD);
 
     if (dateStart || dateEnd) {
@@ -461,7 +465,7 @@ export default function PersonIssueDashboard() {
       }
       return va < vb ? (sortAsc ? -1 : 1) : va > vb ? (sortAsc ? 1 : -1) : 0;
     });
-  }, [data, selDept, selMachine, selMachineID, selItem, selPerson, isAdmin, selRKD, dateStart, dateEnd, searchTerm, sortCol, sortAsc]);
+  }, [data, selDept, selMachine, selMachineID, selItem, selPerson, selVendor, isAdmin, selRKD, dateStart, dateEnd, searchTerm, sortCol, sortAsc]);
 
   const kpis = useMemo(
     () => ({
@@ -488,6 +492,7 @@ export default function PersonIssueDashboard() {
     setSelMachineID("__all__");
     setSelItem("__all__");
     setSelPerson("__all__");
+    setSelVendor("__all__");
     setSelRKD("__all__");
     setDateStart("");
     setDateEnd("");
@@ -857,6 +862,17 @@ export default function PersonIssueDashboard() {
                 <select className={styles.filterInput} value={selPerson} onChange={(e) => setSelPerson(e.target.value)}>
                   <option value="__all__">Person (All)</option>
                   {personOpts.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              )}
+
+              {isAdmin && (
+                <select className={styles.filterInput} value={selVendor} onChange={(e) => setSelVendor(e.target.value)}>
+                  <option value="__all__">Vendor (All)</option>
+                  {vendorOpts.map((v) => (
                     <option key={v} value={v}>
                       {v}
                     </option>

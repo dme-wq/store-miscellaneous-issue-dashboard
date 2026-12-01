@@ -1056,14 +1056,14 @@ export default function PersonIssueDashboard() {
                     {filteredData.map((row, idx) => (
                       <tr key={row._rowIdx}>
                         <td style={{ color: "#94a3b8", fontWeight: 600 }}>{idx + 1}</td>
-                        <td style={{ fontFamily: "var(--font-geist-mono), monospace", fontSize: "0.79rem", color: "#64748b" }}>
+                        <td className={styles.timestampCell}>
                           {row["Timestamp"] || "—"}
                         </td>
-                        <td>{row["Department"] || "—"}</td>
+                        <td className={styles.wrapCellCompact}>{row["Department"] || "—"}</td>
                         <td className={styles.wrapCell} style={{ fontWeight: 600, color: "#1e293b" }}>
                           {row["Item Name"] || "—"}
                         </td>
-                        <td>{row["Machine Name"] || "—"}</td>
+                        <td className={styles.wrapCellCompact}>{row["Machine Name"] || "—"}</td>
                         <td className={styles.wrapCellNarrow} style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
                           {row["Machine ID"] || "—"}
                         </td>

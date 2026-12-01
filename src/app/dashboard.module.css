@@ -696,6 +696,25 @@
   max-width: 98px;
 }
 
+.reportTable td.wrapCellCompact {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.25;
+  min-width: 85px;
+  max-width: 130px;
+}
+
+.reportTable td.timestampCell {
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 0.69rem;
+  color: #64748b;
+  white-space: normal;
+  line-height: 1.2;
+  width: 105px;
+  min-width: 96px;
+  max-width: 118px;
+}
+
 .reportTable tbody tr:hover {
   background: #f8fafc;
 }

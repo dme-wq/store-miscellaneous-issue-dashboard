@@ -1007,14 +1007,16 @@ export default function PersonIssueDashboard() {
                           {row["Timestamp"] || "—"}
                         </td>
                         <td>{row["Department"] || "—"}</td>
-                        <td style={{ fontWeight: 600, color: "#1e293b" }}>{row["Item Name"] || "—"}</td>
+                        <td className={styles.wrapCell} style={{ fontWeight: 600, color: "#1e293b" }}>
+                          {row["Item Name"] || "—"}
+                        </td>
                         <td>{row["Machine Name"] || "—"}</td>
                         <td style={{ fontFamily: "var(--font-geist-mono), monospace" }}>{row["Machine ID"] || "—"}</td>
                         <td>
                           <span className={styles.rkdPill}>{row["Store RKD Number"] || "—"}</span>
                         </td>
                         {isAdmin && <td>{row["Person Filling Name"] || "—"}</td>}
-                        {isAdmin && <td>{row["Vendor Name"] || "—"}</td>}
+                        {isAdmin && <td className={styles.wrapCell}>{row["Vendor Name"] || "—"}</td>}
                         <td style={{ textAlign: "right" }}>{fmtNum(row["Require Qty"])}</td>
                         <td style={{ textAlign: "right", fontWeight: 700, color: "#0f172a" }}>
                           {fmtNum(row["Issue Qty"])}

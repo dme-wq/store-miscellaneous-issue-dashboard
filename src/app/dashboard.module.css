@@ -653,7 +653,6 @@
   border-collapse: separate;
   border-spacing: 0;
   table-layout: auto;
-  min-width: 960px;
 }
 
 .reportTable th {
@@ -661,8 +660,8 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  padding: 0.78rem 0.65rem;
-  font-size: 0.78rem;
+  padding: 0.68rem 0.45rem;
+  font-size: 0.74rem;
   font-weight: 700;
   color: #ffffff;
   border-bottom: 2px solid #475569;
@@ -672,12 +671,20 @@
 }
 
 .reportTable td {
-  padding: 0.62rem 0.65rem;
-  font-size: 0.82rem;
+  padding: 0.5rem 0.45rem;
+  font-size: 0.77rem;
   color: #334155;
   border-bottom: 1px solid #f1f5f9;
   white-space: nowrap;
   vertical-align: middle;
+}
+
+.reportTable td.wrapCell {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.28;
+  min-width: 115px;
+  max-width: 190px;
 }
 
 .reportTable tbody tr:hover {
@@ -686,15 +693,15 @@
 
 .reportTable th:nth-child(1),
 .reportTable td:nth-child(1) {
-  width: 52px;
-  min-width: 52px;
+  width: 42px;
+  min-width: 42px;
   text-align: center;
 }
 
 .reportTable th:nth-child(7),
 .reportTable td:nth-child(7) {
-  min-width: 185px;
-  width: 185px;
+  min-width: 150px;
+  width: auto;
 }
 
 .rkdPill {
@@ -916,6 +923,10 @@
   .tableCard {
     max-height: 68dvh;
     min-height: 320px;
+  }
+
+  .reportTable {
+    min-width: 820px;
   }
 
   .appHeader {

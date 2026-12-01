@@ -36,6 +36,9 @@ type IssueRow = {
   "Department": string;
   "Machine Name": string;
   "Machine ID": string;
+  "Vendor Name"?: string;
+  "Price"?: string;
+  "Total Price"?: string;
 };
 
 const RKD_LOGO_URL =
@@ -145,6 +148,25 @@ function fmtNum(val: unknown) {
   return n % 1 === 0
     ? n.toLocaleString("en-IN")
     : n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function fmtCurrency(val: unknown) {
+  const n = toNum(val);
+  if (n === 0) return "—";
+  return "\u20B9" + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+}
+
+function fmtShort(val: number): string {
+  if (val >= 10000000) return "\u20B9" + (val / 10000000).toFixed(1) + "Cr";
+  if (val >= 100000) return "\u20B9" + (val / 100000).toFixed(1) + "L";
+  if (val >= 1000) return "\u20B9" + (val / 1000).toFixed(1) + "K";
+  return fmtCurrency(val);
+}
+
+function fmtPDF(val: unknown) {
+  const n = toNum(val);
+  if (n === 0) return "-";
+  return "Rs." + n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }
 
 const PDF_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -427,7 +449,7 @@ export default function PersonIssueDashboard() {
     return [...r].sort((a, b) => {
       let va: any = a[sortCol as keyof IssueRow] ?? "";
       let vb: any = b[sortCol as keyof IssueRow] ?? "";
-      if (["Require Qty", "Issue Qty"].includes(sortCol)) {
+      if (["Require Qty", "Issue Qty", "Price", "Total Price"].includes(sortCol)) {
         va = toNum(va);
         vb = toNum(vb);
       } else if (sortCol === "Timestamp") {
@@ -446,6 +468,7 @@ export default function PersonIssueDashboard() {
       count: filteredData.length,
       totalIssueQty: filteredData.reduce((s, r) => s + toNum(r["Issue Qty"]), 0),
       totalIndentQty: filteredData.reduce((s, r) => s + toNum(r["Require Qty"]), 0),
+      totalPrice: filteredData.reduce((s, r) => s + toNum(r["Total Price"]), 0),
     }),
     [filteredData]
   );
@@ -499,7 +522,7 @@ export default function PersonIssueDashboard() {
       startY: 22,
       head: [
         isAdmin
-          ? ["#", "Timestamp", "Department", "Item Name", "Machine", "Machine ID", "RKD Number", "Person", "Indent Qty", "Issue Qty"]
+          ? ["#", "Timestamp", "Department", "Item Name", "Machine", "Machine ID", "RKD Number", "Person", "Vendor Name", "Indent Qty", "Issue Qty", "Rate", "Total Price"]
           : ["#", "Timestamp", "Department", "Item Name", "Machine", "Machine ID", "RKD Number", "Indent Qty", "Issue Qty"],
       ],
       body: filteredData.map((r, i) =>
@@ -513,8 +536,11 @@ export default function PersonIssueDashboard() {
               r["Machine ID"],
               r["Store RKD Number"],
               r["Person Filling Name"],
+              r["Vendor Name"] || "-",
               fmtNum(r["Require Qty"]),
               fmtNum(r["Issue Qty"]),
+              fmtPDF(r["Price"]),
+              fmtPDF(r["Total Price"]),
             ]
           : [
               i + 1,
@@ -528,16 +554,16 @@ export default function PersonIssueDashboard() {
               fmtNum(r["Issue Qty"]),
             ]
       ),
-      headStyles: { fillColor: [28, 28, 30], textColor: 255, fontStyle: "bold", fontSize: 7.5 },
-      bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59] },
+      headStyles: { fillColor: [28, 28, 30], textColor: 255, fontStyle: "bold", fontSize: 7 },
+      bodyStyles: { fontSize: 7, textColor: [30, 41, 59] },
       alternateRowStyles: { fillColor: [252, 252, 246] },
       foot: [
         isAdmin
-          ? ["", "", "", "", "", "", "", "TOTAL", fmtNum(kpis.totalIndentQty), fmtNum(kpis.totalIssueQty)]
+          ? ["", "", "", "", "", "", "", "", "TOTAL", fmtNum(kpis.totalIndentQty), fmtNum(kpis.totalIssueQty), "", fmtPDF(kpis.totalPrice)]
           : ["", "", "", "", "", "", "TOTAL", fmtNum(kpis.totalIndentQty), fmtNum(kpis.totalIssueQty)],
       ],
-      footStyles: { fillColor: [245, 197, 32], textColor: [28, 28, 30], fontStyle: "bold", fontSize: 8 },
-      margin: { left: 6, right: 6 },
+      footStyles: { fillColor: [245, 197, 32], textColor: [28, 28, 30], fontStyle: "bold", fontSize: 7.5 },
+      margin: { left: 5, right: 5 },
     });
     doc.save(`RKD_Issue_Register_${loggedUser}_${selYear}_${new Date().toISOString().slice(0, 10)}.pdf`);
   };
@@ -550,9 +576,10 @@ export default function PersonIssueDashboard() {
     { label: "Machine", key: "Machine Name" },
     { label: "Machine ID", key: "Machine ID" },
     { label: "RKD No.", key: "Store RKD Number" },
-    ...(isAdmin ? [{ label: "Person", key: "Person Filling Name" }] : []),
+    ...(isAdmin ? [{ label: "Person", key: "Person Filling Name" }, { label: "Vendor Name", key: "Vendor Name" }] : []),
     { label: "Indent Qty", key: "Require Qty" },
     { label: "Issue Qty", key: "Issue Qty" },
+    ...(isAdmin ? [{ label: "Rate", key: "Price" }, { label: "Total Price", key: "Total Price" }] : []),
   ];
 
   // ── Checking session ─────────────────────────────────────────────────────
@@ -890,6 +917,16 @@ export default function PersonIssueDashboard() {
                   <span className={styles.miniBlobPillText}>{kpis.totalIndentQty.toLocaleString("en-IN")}</span>
                 </div>
               </div>
+
+              {isAdmin && (
+                <div className={styles.miniBlobCard} data-color="green">
+                  <div className={styles.miniBlobTitle}>Total Price</div>
+                  <div className={styles.miniBlobSub}>Total Cost</div>
+                  <div className={styles.miniBlobPill}>
+                    <span className={styles.miniBlobPillText}>{fmtShort(kpis.totalPrice)}</span>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
 
@@ -977,16 +1014,25 @@ export default function PersonIssueDashboard() {
                           <span className={styles.rkdPill}>{row["Store RKD Number"] || "—"}</span>
                         </td>
                         {isAdmin && <td>{row["Person Filling Name"] || "—"}</td>}
+                        {isAdmin && <td>{row["Vendor Name"] || "—"}</td>}
                         <td style={{ textAlign: "right" }}>{fmtNum(row["Require Qty"])}</td>
                         <td style={{ textAlign: "right", fontWeight: 700, color: "#0f172a" }}>
                           {fmtNum(row["Issue Qty"])}
                         </td>
+                        {isAdmin && (
+                          <td style={{ textAlign: "right", color: "#64748b" }}>{fmtCurrency(row["Price"])}</td>
+                        )}
+                        {isAdmin && (
+                          <td style={{ textAlign: "right", fontWeight: 700, color: "#4f46e5" }}>
+                            {fmtCurrency(row["Total Price"])}
+                          </td>
+                        )}
                       </tr>
                     ))}
                   </tbody>
                   <tfoot className={styles.tableFooter}>
                     <tr>
-                      <td colSpan={isAdmin ? 8 : 7} style={{ fontWeight: 800, color: "#334155", fontSize: "0.76rem", padding: "12px 14px" }}>
+                      <td colSpan={isAdmin ? 9 : 7} style={{ fontWeight: 800, color: "#334155", fontSize: "0.76rem", padding: "12px 14px" }}>
                         TOTALS — {filteredData.length} entries · {selYear}
                       </td>
                       <td style={{ textAlign: "right", fontWeight: 800, color: "#334155", padding: "12px 14px" }}>
@@ -995,6 +1041,14 @@ export default function PersonIssueDashboard() {
                       <td style={{ textAlign: "right", fontWeight: 800, color: "#0f172a", padding: "12px 14px" }}>
                         {fmtNum(kpis.totalIssueQty)}
                       </td>
+                      {isAdmin && (
+                        <td style={{ textAlign: "right", color: "#94a3b8", padding: "12px 14px" }}>—</td>
+                      )}
+                      {isAdmin && (
+                        <td style={{ textAlign: "right", fontWeight: 900, color: "#4f46e5", fontSize: "0.88rem", padding: "12px 14px" }}>
+                          {fmtCurrency(kpis.totalPrice)}
+                        </td>
+                      )}
                     </tr>
                   </tfoot>
                 </table>

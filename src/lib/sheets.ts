@@ -43,9 +43,12 @@ export type IssueRow = {
   "Department": string;
   "Machine Name": string;
   "Machine ID": string;
+  "Vendor Name"?: string;
+  "Price"?: string;
+  "Total Price"?: string;
 };
 
-const HEADERS = [
+const BASE_HEADERS = [
   "#",
   "Store RKD Number",
   "Timestamp",
@@ -119,7 +122,7 @@ async function getRawStoreRows(forceRefresh = false): Promise<string[][]> {
       const sheets = getSheetsClient();
       const res = await sheets.spreadsheets.values.get({
         spreadsheetId: SHEET_ID,
-        range: "StoreDataEntry!A:L",
+        range: "StoreDataEntry!A:O",
       });
       const rows = (res.data.values || []) as string[][];
       cachedRawRows = rows;
@@ -171,9 +174,17 @@ export async function getPersonIssues(
     if (rowYear !== year) continue;
 
     const obj: any = { _rowIdx: idx + 1 };
-    HEADERS.forEach((h, i) => {
+    BASE_HEADERS.forEach((h, i) => {
       obj[h] = row[i] !== undefined ? String(row[i]) : "";
     });
+    if (isAdmin) {
+      const vendor = row[13] !== undefined ? String(row[13]) : "";
+      const priceStr = row[14] !== undefined ? String(row[14]) : "";
+      const price = parseFloat(priceStr || "0") || 0;
+      obj["Vendor Name"] = vendor;
+      obj["Price"] = priceStr;
+      obj["Total Price"] = (issueQty * price).toFixed(2);
+    }
     result.push(obj as IssueRow);
   }
 

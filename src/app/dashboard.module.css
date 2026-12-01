@@ -1,7 +1,8 @@
 /* ── Layout Shell ────────────────────────────────────────────────────────── */
 .pageContainer {
-  min-height: 100vh;
-  min-height: 100dvh;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
   background: linear-gradient(135deg, #fdf2f8 0%, #f1f5f9 50%, #eef2ff 100%);
   padding: 16px;
   display: flex;
@@ -17,7 +18,9 @@
   box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
   border: 1px solid #f1f5f9;
   overflow: hidden;
-  min-height: calc(100dvh - 32px);
+  height: calc(100dvh - 32px);
+  max-height: calc(100dvh - 32px);
+  min-height: 0;
 }
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
@@ -148,6 +151,7 @@
   padding: 14px 20px;
   gap: 10px;
   min-height: 0;
+  overflow: hidden;
   background: #f8fafc;
 }
 
@@ -359,7 +363,7 @@
   box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05);
   border: 1px solid #f1f5f9;
   overflow: hidden;
-  min-height: 360px;
+  min-height: 0;
 }
 
 .tableCardFullscreen {
@@ -677,11 +681,26 @@
 @media (max-width: 768px) {
   .pageContainer {
     padding: 6px;
+    height: auto;
+    min-height: 100dvh;
+    overflow: auto;
   }
 
   .appCard {
     border-radius: 14px;
+    height: auto;
+    max-height: none;
     min-height: calc(100dvh - 12px);
+  }
+
+  .content {
+    padding: 10px 10px;
+    overflow: visible;
+  }
+
+  .tableCard {
+    max-height: 68dvh;
+    min-height: 320px;
   }
 
   .appHeader {

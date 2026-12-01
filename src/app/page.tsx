@@ -986,6 +986,7 @@ export default function PersonIssueDashboard() {
                       {COLS.map((col) => (
                         <th
                           key={col.key}
+                          className={col.key === "Machine ID" ? styles.wrapCellNarrow : undefined}
                           style={{ cursor: col.key !== "_sno" ? "pointer" : "default", userSelect: "none" }}
                           onClick={col.key !== "_sno" ? () => handleSort(col.key) : undefined}
                         >
@@ -1011,7 +1012,9 @@ export default function PersonIssueDashboard() {
                           {row["Item Name"] || "—"}
                         </td>
                         <td>{row["Machine Name"] || "—"}</td>
-                        <td style={{ fontFamily: "var(--font-geist-mono), monospace" }}>{row["Machine ID"] || "—"}</td>
+                        <td className={styles.wrapCellNarrow} style={{ fontFamily: "var(--font-geist-mono), monospace" }}>
+                          {row["Machine ID"] || "—"}
+                        </td>
                         <td>
                           <span className={styles.rkdPill}>{row["Store RKD Number"] || "—"}</span>
                         </td>

@@ -687,6 +687,16 @@
   max-width: 190px;
 }
 
+.reportTable th.wrapCellNarrow,
+.reportTable td.wrapCellNarrow {
+  white-space: normal;
+  word-break: break-word;
+  line-height: 1.22;
+  width: 68px;
+  min-width: 60px;
+  max-width: 78px;
+}
+
 .reportTable tbody tr:hover {
   background: #f8fafc;
 }

@@ -592,26 +592,26 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 14px 18px;
+  padding: 6px 12px;
   border-bottom: 1px solid #f1f5f9;
-  gap: 10px;
+  gap: 8px;
   flex-wrap: wrap;
 }
 
 .tableTitleGroup {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-weight: 700;
   color: #334155;
-  font-size: 0.95rem;
+  font-size: 0.82rem;
 }
 
 .countBadge {
   background: #f1f5f9;
-  padding: 2px 9px;
+  padding: 1px 7px;
   border-radius: 999px;
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: #64748b;
 }
@@ -619,16 +619,22 @@
 .tableTools {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+
+.tableTools .iconBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
 }
 
 .searchBox {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   background: #f8fafc;
-  padding: 6px 12px;
-  border-radius: 8px;
+  padding: 3px 9px;
+  border-radius: 7px;
   border: 1px solid #e2e8f0;
 }
 
@@ -636,8 +642,9 @@
   background: transparent;
   border: none;
   outline: none;
-  font-size: 0.84rem;
-  width: 170px;
+  font-size: 0.76rem;
+  height: 22px;
+  width: 155px;
   color: #0f172a;
 }
 

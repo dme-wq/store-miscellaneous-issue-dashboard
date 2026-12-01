@@ -757,15 +757,16 @@ export default function PersonIssueDashboard() {
               {/* Passcode Input */}
               <div className={styles.fieldGroup}>
                 <label className={styles.fieldLabel}>
-                  <Lock size={14} /> Passcode
+                  <Lock size={14} /> Passcode (4-Digit)
                 </label>
                 <div className={styles.dropdownInputWrap}>
                   <input
                     ref={passcodeInputRef}
                     type={showPasscode ? "text" : "password"}
                     inputMode="numeric"
+                    maxLength={4}
                     className={styles.dropdownInput}
-                    placeholder="Enter your passcode"
+                    placeholder="Enter 4-digit passcode"
                     value={passcode}
                     onChange={(e) => {
                       setPasscode(e.target.value);
@@ -782,6 +783,9 @@ export default function PersonIssueDashboard() {
                     {showPasscode ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
                 </div>
+                <span style={{ fontSize: "0.72rem", color: "#64748b", fontWeight: 500 }}>
+                  Always 4 digits — dashboard opens automatically once entered.
+                </span>
               </div>
 
               {loginLoading && (

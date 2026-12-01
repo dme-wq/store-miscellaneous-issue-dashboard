@@ -7,7 +7,6 @@ import {
   Search,
   FileText,
   Download,
-  Filter,
   Loader2,
   Maximize2,
   Minimize2,
@@ -213,7 +212,6 @@ export default function PersonIssueDashboard() {
   const [dateEnd, setDateEnd] = useState("");
   const [sortCol, setSortCol] = useState("Timestamp");
   const [sortAsc, setSortAsc] = useState(false);
-  const [filtersVisible, setFiltersVisible] = useState(false);
   const [isTableFullScreen, setIsTableFullScreen] = useState(false);
   const tableContainerRef = useRef<HTMLDivElement>(null);
 
@@ -339,11 +337,11 @@ export default function PersonIssueDashboard() {
     [selYear]
   );
 
-  // Instant silent verification when 4+ digits are entered for a selected user
+  // Instant verification as soon as 4+ characters are entered for a selected user
   useEffect(() => {
     if (loggedUser || !selectedName || passcode.trim().length < 4) return;
     const timer = setTimeout(() => {
-      attemptLogin(selectedName, passcode, true);
+      attemptLogin(selectedName, passcode, false);
     }, 180);
     return () => clearTimeout(timer);
   }, [passcode, selectedName, loggedUser, attemptLogin]);
@@ -680,19 +678,11 @@ export default function PersonIssueDashboard() {
                 </div>
               </div>
 
-              <button
-                type="submit"
-                className={styles.loginBtn}
-                disabled={loginLoading || !selectedName || !passcode.trim()}
-              >
-                {loginLoading ? (
-                  <>
-                    <Loader2 size={18} className={styles.spin} /> Opening Dashboard...
-                  </>
-                ) : (
-                  "Open Dashboard"
-                )}
-              </button>
+              {loginLoading && (
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "8px", fontSize: "0.85rem", fontWeight: 700, color: "#4f46e5" }}>
+                  <Loader2 size={16} className={styles.spin} /> Opening Dashboard...
+                </div>
+              )}
             </form>
           </div>
         </div>
@@ -748,19 +738,8 @@ export default function PersonIssueDashboard() {
         <div className={styles.content}>
           {apiError && <div className={styles.errorBanner}>⚠️ {apiError}</div>}
 
-          {/* Filter Toggle */}
-          <div className={styles.filterToggleBar}>
-            <span className={styles.filterToggleLabel}>FILTER RECORDS</span>
-            <button
-              type="button"
-              className={`${styles.filterToggleBtn} ${filtersVisible ? styles.filterToggleBtnActive : ""}`}
-              onClick={() => setFiltersVisible((v) => !v)}
-            >
-              <Filter size={14} /> Filters
-            </button>
-          </div>
-
-          {filtersVisible && (
+          {/* Top Toolbar: Left Compact Filters + Right Centered Stat Scorecards */}
+          <div className={styles.topToolbar}>
             <div className={styles.filterPanel}>
               <select
                 className={styles.filterInput}
@@ -772,6 +751,7 @@ export default function PersonIssueDashboard() {
                   setDateEnd("");
                   fetchData(false, y);
                 }}
+                title="Year"
               >
                 {[2024, 2025, 2026, 2027].map((y) => (
                   <option key={y} value={String(y)}>
@@ -782,7 +762,7 @@ export default function PersonIssueDashboard() {
               </select>
 
               <select className={styles.filterInput} value={selDept} onChange={(e) => setSelDept(e.target.value)}>
-                <option value="__all__">— Department —</option>
+                <option value="__all__">Department</option>
                 {deptOpts.map((v) => (
                   <option key={v} value={v}>
                     {v}
@@ -791,7 +771,7 @@ export default function PersonIssueDashboard() {
               </select>
 
               <select className={styles.filterInput} value={selMachine} onChange={(e) => setSelMachine(e.target.value)}>
-                <option value="__all__">— Machine —</option>
+                <option value="__all__">Machine</option>
                 {machineOpts.map((v) => (
                   <option key={v} value={v}>
                     {v}
@@ -800,7 +780,7 @@ export default function PersonIssueDashboard() {
               </select>
 
               <select className={styles.filterInput} value={selMachineID} onChange={(e) => setSelMachineID(e.target.value)}>
-                <option value="__all__">— Machine ID —</option>
+                <option value="__all__">Machine ID</option>
                 {machineIDOpts.map((v) => (
                   <option key={v} value={v}>
                     {v}
@@ -809,7 +789,7 @@ export default function PersonIssueDashboard() {
               </select>
 
               <select className={styles.filterInput} value={selItem} onChange={(e) => setSelItem(e.target.value)}>
-                <option value="__all__">— Item Name —</option>
+                <option value="__all__">Item Name</option>
                 {itemOpts.map((v) => (
                   <option key={v} value={v}>
                     {v}
@@ -818,7 +798,7 @@ export default function PersonIssueDashboard() {
               </select>
 
               <select className={styles.filterInput} value={selRKD} onChange={(e) => setSelRKD(e.target.value)}>
-                <option value="__all__">— Request No. —</option>
+                <option value="__all__">RKD No.</option>
                 {rkdOpts.map((v) => (
                   <option key={v} value={v}>
                     {v}
@@ -846,41 +826,35 @@ export default function PersonIssueDashboard() {
                   ↺ Reset
                 </button>
                 <button type="button" onClick={handleExportPDF} className={styles.exportBtn}>
-                  <Download size={14} /> Export PDF
+                  <Download size={13} /> PDF
                 </button>
               </div>
             </div>
-          )}
 
-          {/* KPI Strip (No Price/Rate) */}
-          <div className={styles.kpiStrip}>
-            <div className={styles.miniBlobCard} data-color="blue">
-              <div className={styles.miniBlobDot}></div>
-              <div className={styles.miniBlobTitle}>Total Entries</div>
-              <div className={styles.miniBlobSub}>Records Found</div>
-              <div className={styles.miniBlobPill}>
-                <span className={styles.miniBlobPillText}>{kpis.count.toLocaleString("en-IN")}</span>
-                <span className={styles.miniBlobPillArrow}>»</span>
+            {/* Compact Centered KPI Scorecards on Right */}
+            <div className={styles.kpiStrip}>
+              <div className={styles.miniBlobCard} data-color="blue">
+                <div className={styles.miniBlobTitle}>Total Entries</div>
+                <div className={styles.miniBlobSub}>Records Found</div>
+                <div className={styles.miniBlobPill}>
+                  <span className={styles.miniBlobPillText}>{kpis.count.toLocaleString("en-IN")}</span>
+                </div>
               </div>
-            </div>
 
-            <div className={styles.miniBlobCard} data-color="pink">
-              <div className={styles.miniBlobDot}></div>
-              <div className={styles.miniBlobTitle}>Total Issue Qty</div>
-              <div className={styles.miniBlobSub}>Units Issued</div>
-              <div className={styles.miniBlobPill}>
-                <span className={styles.miniBlobPillText}>{kpis.totalIssueQty.toLocaleString("en-IN")}</span>
-                <span className={styles.miniBlobPillArrow}>»</span>
+              <div className={styles.miniBlobCard} data-color="pink">
+                <div className={styles.miniBlobTitle}>Total Issue Qty</div>
+                <div className={styles.miniBlobSub}>Units Issued</div>
+                <div className={styles.miniBlobPill}>
+                  <span className={styles.miniBlobPillText}>{kpis.totalIssueQty.toLocaleString("en-IN")}</span>
+                </div>
               </div>
-            </div>
 
-            <div className={styles.miniBlobCard} data-color="yellow">
-              <div className={styles.miniBlobDot}></div>
-              <div className={styles.miniBlobTitle}>Total Indent Qty</div>
-              <div className={styles.miniBlobSub}>Requested Units</div>
-              <div className={styles.miniBlobPill}>
-                <span className={styles.miniBlobPillText}>{kpis.totalIndentQty.toLocaleString("en-IN")}</span>
-                <span className={styles.miniBlobPillArrow}>»</span>
+              <div className={styles.miniBlobCard} data-color="yellow">
+                <div className={styles.miniBlobTitle}>Total Indent Qty</div>
+                <div className={styles.miniBlobSub}>Requested Units</div>
+                <div className={styles.miniBlobPill}>
+                  <span className={styles.miniBlobPillText}>{kpis.totalIndentQty.toLocaleString("en-IN")}</span>
+                </div>
               </div>
             </div>
           </div>

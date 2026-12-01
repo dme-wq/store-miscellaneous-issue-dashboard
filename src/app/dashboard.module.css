@@ -161,63 +161,39 @@
   font-weight: 600;
 }
 
-/* ── Filters ─────────────────────────────────────────────────────────────── */
-.filterToggleBar {
+/* ── Top Toolbar: Left Filters + Right Compact KPIs ──────────────────────── */
+.topToolbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 4px 2px;
-}
-
-.filterToggleLabel {
-  font-size: 0.74rem;
-  color: #94a3b8;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-}
-
-.filterToggleBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1px solid #e2e8f0;
-  background: #ffffff;
-  color: #475569;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.filterToggleBtnActive {
-  background: #ec4899;
-  color: #ffffff;
-  border-color: #ec4899;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .filterPanel {
+  flex: 1 1 560px;
   display: flex;
-  gap: 10px;
-  padding: 14px 16px;
+  gap: 6px;
+  padding: 8px 10px;
   flex-wrap: wrap;
   align-items: center;
   background: #ffffff;
   border: 1px solid #e2e8f0;
-  border-radius: 14px;
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.03);
 }
 
 .filterInput {
-  padding: 8px 10px;
-  border-radius: 8px;
+  padding: 5px 8px;
+  border-radius: 7px;
   border: 1px solid #e2e8f0;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   color: #334155;
   background: #f8fafc;
   outline: none;
-  min-width: 120px;
-  max-width: 190px;
+  height: 30px;
+  min-width: 96px;
+  max-width: 145px;
 }
 .filterInput:focus {
   border-color: #6377b5;
@@ -225,61 +201,68 @@
 }
 
 .filterActions {
-  margin-left: auto;
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
 }
 
 .resetBtn {
-  padding: 8px 12px;
-  border-radius: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
   border: 1px solid #e2e8f0;
   background: #ffffff;
   color: #64748b;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 .resetBtn:hover {
   background: #f8fafc;
 }
 
 .exportBtn {
-  padding: 8px 14px;
-  border-radius: 8px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
   border: none;
   background: #0f172a;
   color: #ffffff;
-  font-size: 0.82rem;
+  font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
+  white-space: nowrap;
 }
 .exportBtn:hover {
   background: #1e293b;
 }
 
-/* ── KPI Strip (matching miniBlobCard design) ────────────────────────────── */
+/* ── Compact Centered KPI Strip (Right Side) ─────────────────────────────── */
 .kpiStrip {
   display: flex;
-  gap: 12px;
-  justify-content: center;
-  flex-wrap: wrap;
+  gap: 8px;
+  align-items: stretch;
+  justify-content: flex-end;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 .miniBlobCard {
   position: relative;
-  border-radius: 12px;
-  padding: 10px 14px;
+  border-radius: 11px;
+  padding: 7px 12px;
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
   overflow: hidden;
   color: white;
-  min-width: 155px;
-  flex: 0 1 180px;
+  min-width: 112px;
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
 }
 .miniBlobCard[data-color="blue"]   { background-color: #6377b5; }
@@ -289,60 +272,42 @@
 .miniBlobCard::before {
   content: "";
   position: absolute;
-  top: -10px;
-  right: -10px;
-  width: 48px;
-  height: 48px;
-  background: #fde8b1;
+  top: -12px;
+  right: -12px;
+  width: 36px;
+  height: 36px;
+  background: rgba(253, 232, 177, 0.45);
   border-radius: 50%;
   z-index: 1;
 }
 .miniBlobCard[data-color="yellow"]::before {
-  background: #6377b5;
-}
-
-.miniBlobDot {
-  width: 6px;
-  height: 6px;
-  background: #fde8b1;
-  border-radius: 50%;
-  position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 2;
-}
-.miniBlobCard[data-color="yellow"] .miniBlobDot {
-  background: #3b4b82;
+  background: rgba(99, 119, 181, 0.25);
 }
 
 .miniBlobTitle {
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   font-weight: 700;
   z-index: 2;
-  margin-top: 2px;
-  margin-left: 12px;
+  line-height: 1.15;
 }
 
 .miniBlobSub {
-  font-size: 0.62rem;
+  font-size: 0.56rem;
   z-index: 2;
-  margin-left: 12px;
   opacity: 0.9;
-  margin-bottom: 8px;
+  margin: 1px 0 5px 0;
 }
 
 .miniBlobPill {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  justify-content: center;
   background: #fde8b1;
   border-radius: 6px;
-  font-size: 0.75rem;
+  font-size: 0.72rem;
   font-weight: 800;
   color: #3b4b82;
   z-index: 2;
-  width: max-content;
-  margin-left: 12px;
-  margin-top: auto;
   overflow: hidden;
 }
 .miniBlobCard[data-color="yellow"] .miniBlobPill {
@@ -351,12 +316,7 @@
 }
 
 .miniBlobPillText {
-  padding: 3px 10px;
-}
-
-.miniBlobPillArrow {
-  background: rgba(0, 0, 0, 0.08);
-  padding: 3px 7px;
+  padding: 2px 9px;
 }
 
 /* ── Table Card ──────────────────────────────────────────────────────────── */
@@ -710,46 +670,47 @@
     padding: 10px 10px;
   }
 
+  .topToolbar {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+
   .kpiStrip {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 8px;
+    gap: 6px;
+    margin-left: 0;
+    width: 100%;
   }
 
   .miniBlobCard {
     min-width: 0;
-    padding: 8px 10px;
+    padding: 6px 6px;
   }
 
   .miniBlobTitle {
-    font-size: 0.7rem;
-    margin-left: 8px;
+    font-size: 0.65rem;
   }
 
   .miniBlobSub {
-    font-size: 0.56rem;
-    margin-left: 8px;
-    margin-bottom: 6px;
+    font-size: 0.52rem;
+    margin-bottom: 4px;
   }
 
   .miniBlobPill {
-    margin-left: 8px;
-    font-size: 0.68rem;
+    font-size: 0.65rem;
   }
 
   .miniBlobPillText {
     padding: 2px 6px;
   }
 
-  .miniBlobPillArrow {
-    display: none;
-  }
-
   .filterPanel {
+    flex: none;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-    padding: 12px;
+    gap: 6px;
+    padding: 8px;
   }
 
   .filterInput {
@@ -760,7 +721,6 @@
 
   .filterActions {
     grid-column: 1 / -1;
-    margin-left: 0;
     justify-content: space-between;
   }
 

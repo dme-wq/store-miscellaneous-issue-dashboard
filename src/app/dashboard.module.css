@@ -434,7 +434,7 @@
   border-collapse: separate;
   border-spacing: 0;
   table-layout: auto;
-  min-width: 1080px;
+  min-width: 960px;
 }
 
 .reportTable th {

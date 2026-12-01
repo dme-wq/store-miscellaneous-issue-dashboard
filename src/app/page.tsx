@@ -701,10 +701,10 @@ export default function PersonIssueDashboard() {
             <div>
               <h1 className={styles.brandTitle}>Store Miscellaneous System</h1>
               <div className={styles.brandSub}>
-                <span>Issue Register</span>
                 <span className={styles.userBadge}>
-                  <User size={11} /> {loggedUser}
+                  <User size={12} /> Welcome, {loggedUser}
                 </span>
+                <span>• Issue Register</span>
               </div>
             </div>
           </div>

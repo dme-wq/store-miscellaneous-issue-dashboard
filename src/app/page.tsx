@@ -20,6 +20,7 @@ import {
   Eye,
   EyeOff,
   Check,
+  ShieldAlert,
 } from "lucide-react";
 
 type IssueRow = {
@@ -216,6 +217,7 @@ export default function PersonIssueDashboard() {
   const [showPasscode, setShowPasscode] = useState(false);
   const [loginLoading, setLoginLoading] = useState(false);
   const [loginError, setLoginError] = useState<string | null>(null);
+  const [showInvalidPopup, setShowInvalidPopup] = useState(false);
   const passcodeInputRef = useRef<HTMLInputElement>(null);
 
   // ── Dashboard state ──────────────────────────────────────────────────────
@@ -350,8 +352,14 @@ export default function PersonIssueDashboard() {
           setLastSync(new Date().toLocaleTimeString("en-IN"));
           setApiError(null);
           setLoginError(null);
+          setShowInvalidPopup(false);
         } else if (!silent) {
-          setLoginError(json.error || "Invalid passcode.");
+          if (res.status === 401) {
+            setShowInvalidPopup(true);
+            setLoginError(null);
+          } else {
+            setLoginError(json.error || "Invalid passcode.");
+          }
         }
       } catch (e: any) {
         if (!silent) setLoginError(e?.message || "Network error");
@@ -784,6 +792,39 @@ export default function PersonIssueDashboard() {
             </form>
           </div>
         </div>
+
+        {showInvalidPopup && (
+          <div
+            className={styles.modalOverlay}
+            onClick={() => {
+              setShowInvalidPopup(false);
+              setPasscode("");
+              setTimeout(() => passcodeInputRef.current?.focus(), 20);
+            }}
+          >
+            <div className={styles.modalCard} onClick={(e) => e.stopPropagation()}>
+              <div className={styles.modalIconWrap}>
+                <ShieldAlert size={24} />
+              </div>
+              <h2 className={styles.modalTitle}>Invalid Passcode</h2>
+              <p className={styles.modalDesc}>
+                The passcode you entered is incorrect. Please contact the{" "}
+                <strong>Store Incharge</strong> to get your valid passcode.
+              </p>
+              <button
+                type="button"
+                className={styles.modalBtn}
+                onClick={() => {
+                  setShowInvalidPopup(false);
+                  setPasscode("");
+                  setTimeout(() => passcodeInputRef.current?.focus(), 20);
+                }}
+              >
+                Try Again
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

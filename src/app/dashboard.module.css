@@ -200,6 +200,36 @@
   background: #ffffff;
 }
 
+.dateRangeBox {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #eef2ff;
+  border: 1px solid #c7d2fe;
+  border-radius: 8px;
+  padding: 2px 8px;
+  height: 30px;
+  flex-wrap: nowrap;
+}
+
+.dateRangeLabel {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #3730a3;
+  white-space: nowrap;
+}
+
+.dateRangeInput {
+  border: none;
+  background: transparent;
+  outline: none;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #1e1b4b;
+  height: 24px;
+  cursor: pointer;
+}
+
 .filterActions {
   display: flex;
   gap: 6px;
@@ -722,6 +752,14 @@
   .filterActions {
     grid-column: 1 / -1;
     justify-content: space-between;
+  }
+
+  .dateRangeBox {
+    grid-column: 1 / -1;
+    height: auto;
+    padding: 5px 8px;
+    justify-content: space-between;
+    flex-wrap: wrap;
   }
 
   .tableHeaderBar {

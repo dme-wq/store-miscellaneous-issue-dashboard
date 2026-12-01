@@ -146,7 +146,7 @@ function fmtNum(val: unknown) {
     : n.toLocaleString("en-IN", { maximumFractionDigits: 2 });
 }
 
-const PDF_MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const PDF_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 function fmtTimestampPDF(ts: string): string {
   if (!ts) return "-";
@@ -226,7 +226,7 @@ export default function PersonIssueDashboard() {
           setUserList(j.users);
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setUsersLoading(false);
       });
@@ -243,7 +243,7 @@ export default function PersonIssueDashboard() {
           setLastSync(new Date().toLocaleTimeString("en-IN"));
         }
       })
-      .catch(() => {})
+      .catch(() => { })
       .finally(() => {
         if (active) setCheckingSession(false);
       });
@@ -272,17 +272,17 @@ export default function PersonIssueDashboard() {
 
   const toggleFullScreen = () => {
     if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch(() => {});
+      document.documentElement.requestFullscreen().catch(() => { });
     } else {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen().catch(() => { });
     }
   };
 
   const toggleTableFullScreen = () => {
     if (!document.fullscreenElement) {
-      tableContainerRef.current?.requestFullscreen().catch(() => {});
+      tableContainerRef.current?.requestFullscreen().catch(() => { });
     } else {
-      document.exitFullscreen().catch(() => {});
+      document.exitFullscreen().catch(() => { });
     }
   };
 
@@ -347,7 +347,7 @@ export default function PersonIssueDashboard() {
   }, [passcode, selectedName, loggedUser, attemptLogin]);
 
   const handleLogout = async () => {
-    await fetch("/api/logout", { method: "POST" }).catch(() => {});
+    await fetch("/api/logout", { method: "POST" }).catch(() => { });
     setLoggedUser(null);
     setData([]);
     setPasscode("");
@@ -630,9 +630,8 @@ export default function PersonIssueDashboard() {
                         filteredUsers.map((u, idx) => (
                           <div
                             key={u}
-                            className={`${styles.dropdownItem} ${
-                              idx === highlightIdx || u === selectedName ? styles.dropdownItemActive : ""
-                            }`}
+                            className={`${styles.dropdownItem} ${idx === highlightIdx || u === selectedName ? styles.dropdownItemActive : ""
+                              }`}
                             onMouseDown={(e) => {
                               e.preventDefault();
                               selectUser(u);
@@ -806,20 +805,26 @@ export default function PersonIssueDashboard() {
                 ))}
               </select>
 
-              <input
-                type="date"
-                className={styles.filterInput}
-                value={dateStart}
-                onChange={(e) => setDateStart(e.target.value)}
-                title="Date From"
-              />
-              <input
-                type="date"
-                className={styles.filterInput}
-                value={dateEnd}
-                onChange={(e) => setDateEnd(e.target.value)}
-                title="Date To"
-              />
+              <div className={styles.dateRangeBox}>
+                <label htmlFor="date-from" className={styles.dateRangeLabel}>From:</label>
+                <input
+                  id="date-from"
+                  type="date"
+                  className={styles.dateRangeInput}
+                  value={dateStart}
+                  onChange={(e) => setDateStart(e.target.value)}
+                  title="Date From"
+                />
+                <label htmlFor="date-to" className={styles.dateRangeLabel}>To:</label>
+                <input
+                  id="date-to"
+                  type="date"
+                  className={styles.dateRangeInput}
+                  value={dateEnd}
+                  onChange={(e) => setDateEnd(e.target.value)}
+                  title="Date To"
+                />
+              </div>
 
               <div className={styles.filterActions}>
                 <button type="button" onClick={resetFilters} className={styles.resetBtn}>

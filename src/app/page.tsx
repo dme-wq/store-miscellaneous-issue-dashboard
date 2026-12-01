@@ -1042,7 +1042,7 @@ export default function PersonIssueDashboard() {
                           style={{ cursor: col.key !== "_sno" ? "pointer" : "default", userSelect: "none" }}
                           onClick={col.key !== "_sno" ? () => handleSort(col.key) : undefined}
                         >
-                          <div style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "4px" }}>
                             {col.label}
                             {sortCol === col.key && (
                               <span style={{ opacity: 0.7, fontSize: "0.7rem" }}>{sortAsc ? "↑" : "↓"}</span>
@@ -1072,15 +1072,15 @@ export default function PersonIssueDashboard() {
                         </td>
                         {isAdmin && <td className={styles.wrapCell}>{row["Person Filling Name"] || "—"}</td>}
                         {isAdmin && <td className={styles.wrapCell}>{row["Vendor Name"] || "—"}</td>}
-                        <td style={{ textAlign: "right" }}>{fmtNum(row["Require Qty"])}</td>
-                        <td style={{ textAlign: "right", fontWeight: 700, color: "#0f172a" }}>
+                        <td>{fmtNum(row["Require Qty"])}</td>
+                        <td style={{ fontWeight: 700, color: "#0f172a" }}>
                           {fmtNum(row["Issue Qty"])}
                         </td>
                         {isAdmin && (
-                          <td style={{ textAlign: "right", color: "#64748b" }}>{fmtCurrency(row["Price"])}</td>
+                          <td style={{ color: "#64748b" }}>{fmtCurrency(row["Price"])}</td>
                         )}
                         {isAdmin && (
-                          <td style={{ textAlign: "right", fontWeight: 700, color: "#4f46e5" }}>
+                          <td style={{ fontWeight: 700, color: "#4f46e5" }}>
                             {fmtCurrency(row["Total Price"])}
                           </td>
                         )}
@@ -1089,20 +1089,20 @@ export default function PersonIssueDashboard() {
                   </tbody>
                   <tfoot className={styles.tableFooter}>
                     <tr>
-                      <td colSpan={isAdmin ? 9 : 7} style={{ fontWeight: 800, color: "#334155", fontSize: "0.76rem", padding: "12px 14px" }}>
+                      <td colSpan={isAdmin ? 9 : 7} style={{ textAlign: "center", fontWeight: 800, color: "#334155", fontSize: "0.76rem", padding: "12px 14px" }}>
                         TOTALS — {filteredData.length} entries · {selYear}
                       </td>
-                      <td style={{ textAlign: "right", fontWeight: 800, color: "#334155", padding: "12px 14px" }}>
+                      <td style={{ textAlign: "center", fontWeight: 800, color: "#334155", padding: "12px 14px" }}>
                         {fmtNum(kpis.totalIndentQty)}
                       </td>
-                      <td style={{ textAlign: "right", fontWeight: 800, color: "#0f172a", padding: "12px 14px" }}>
+                      <td style={{ textAlign: "center", fontWeight: 800, color: "#0f172a", padding: "12px 14px" }}>
                         {fmtNum(kpis.totalIssueQty)}
                       </td>
                       {isAdmin && (
-                        <td style={{ textAlign: "right", color: "#94a3b8", padding: "12px 14px" }}>—</td>
+                        <td style={{ textAlign: "center", color: "#94a3b8", padding: "12px 14px" }}>—</td>
                       )}
                       {isAdmin && (
-                        <td style={{ textAlign: "right", fontWeight: 900, color: "#4f46e5", fontSize: "0.88rem", padding: "12px 14px" }}>
+                        <td style={{ textAlign: "center", fontWeight: 900, color: "#4f46e5", fontSize: "0.88rem", padding: "12px 14px" }}>
                           {fmtCurrency(kpis.totalPrice)}
                         </td>
                       )}

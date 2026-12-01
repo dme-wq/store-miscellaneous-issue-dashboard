@@ -412,17 +412,54 @@ export default function PersonIssueDashboard() {
     [loggedUser, selYear]
   );
 
-  // ── Dropdown options ─────────────────────────────────────────────────────
-  const uniq = (key: keyof IssueRow) =>
-    Array.from(new Set(data.map((r) => String(r[key] || "").trim()).filter(Boolean))).sort();
+  // ── Dependent (cascading) dropdown options ───────────────────────────────
+  const getOptionsFor = useCallback(
+    (
+      exclude: "dept" | "machine" | "machineID" | "item" | "person" | "vendor" | "rkd",
+      field: keyof IssueRow
+    ) => {
+      let r = data;
+      if (exclude !== "dept" && selDept !== "__all__") r = r.filter((x) => x["Department"]?.trim() === selDept);
+      if (exclude !== "machine" && selMachine !== "__all__") r = r.filter((x) => x["Machine Name"]?.trim() === selMachine);
+      if (exclude !== "machineID" && selMachineID !== "__all__") r = r.filter((x) => x["Machine ID"]?.trim() === selMachineID);
+      if (exclude !== "item" && selItem !== "__all__") r = r.filter((x) => x["Item Name"]?.trim() === selItem);
+      if (exclude !== "person" && isAdmin && selPerson !== "__all__") r = r.filter((x) => x["Person Filling Name"]?.trim() === selPerson);
+      if (exclude !== "vendor" && isAdmin && selVendor !== "__all__") r = r.filter((x) => x["Vendor Name"]?.trim() === selVendor);
+      if (exclude !== "rkd" && selRKD !== "__all__") r = r.filter((x) => x["Store RKD Number"]?.trim() === selRKD);
 
-  const deptOpts = useMemo(() => uniq("Department"), [data]);
-  const machineOpts = useMemo(() => uniq("Machine Name"), [data]);
-  const machineIDOpts = useMemo(() => uniq("Machine ID"), [data]);
-  const itemOpts = useMemo(() => uniq("Item Name"), [data]);
-  const personOpts = useMemo(() => uniq("Person Filling Name"), [data]);
-  const vendorOpts = useMemo(() => uniq("Vendor Name"), [data]);
-  const rkdOpts = useMemo(() => uniq("Store RKD Number"), [data]);
+      if (dateStart || dateEnd) {
+        const s = dateStart ? new Date(dateStart + "T00:00:00") : new Date(0);
+        const e = dateEnd ? new Date(dateEnd + "T23:59:59") : new Date(8640000000000000);
+        r = r.filter((x) => {
+          const d = parseDate(x["Timestamp"]);
+          return d.getTime() !== 0 && d >= s && d <= e;
+        });
+      }
+
+      return Array.from(new Set(r.map((row) => String(row[field] || "").trim()).filter(Boolean))).sort();
+    },
+    [data, selDept, selMachine, selMachineID, selItem, selPerson, selVendor, isAdmin, selRKD, dateStart, dateEnd]
+  );
+
+  const deptOpts = useMemo(() => getOptionsFor("dept", "Department"), [getOptionsFor]);
+  const machineOpts = useMemo(() => getOptionsFor("machine", "Machine Name"), [getOptionsFor]);
+  const machineIDOpts = useMemo(() => getOptionsFor("machineID", "Machine ID"), [getOptionsFor]);
+  const itemOpts = useMemo(() => getOptionsFor("item", "Item Name"), [getOptionsFor]);
+  const personOpts = useMemo(() => getOptionsFor("person", "Person Filling Name"), [getOptionsFor]);
+  const vendorOpts = useMemo(() => getOptionsFor("vendor", "Vendor Name"), [getOptionsFor]);
+  const rkdOpts = useMemo(() => getOptionsFor("rkd", "Store RKD Number"), [getOptionsFor]);
+
+  // Clear any dropdown whose selected value is no longer valid under current date/filter constraints
+  useEffect(() => {
+    if (loading || data.length === 0) return;
+    if (selDept !== "__all__" && !deptOpts.includes(selDept)) setSelDept("__all__");
+    if (selMachine !== "__all__" && !machineOpts.includes(selMachine)) setSelMachine("__all__");
+    if (selMachineID !== "__all__" && !machineIDOpts.includes(selMachineID)) setSelMachineID("__all__");
+    if (selItem !== "__all__" && !itemOpts.includes(selItem)) setSelItem("__all__");
+    if (selPerson !== "__all__" && !personOpts.includes(selPerson)) setSelPerson("__all__");
+    if (selVendor !== "__all__" && !vendorOpts.includes(selVendor)) setSelVendor("__all__");
+    if (selRKD !== "__all__" && !rkdOpts.includes(selRKD)) setSelRKD("__all__");
+  }, [loading, data.length, selDept, selMachine, selMachineID, selItem, selPerson, selVendor, selRKD, deptOpts, machineOpts, machineIDOpts, itemOpts, personOpts, vendorOpts, rkdOpts]);
 
   // ── Filter + sort ────────────────────────────────────────────────────────
   const filteredData = useMemo(() => {

@@ -146,6 +146,7 @@ export async function getPersonIssues(
 ): Promise<IssueRow[]> {
   const allRows = await getRawStoreRows(forceRefresh);
   const targetPerson = personName.trim().toLowerCase();
+  const isAdmin = targetPerson === "admin";
   const result: IssueRow[] = [];
 
   for (let idx = 0; idx < allRows.length; idx++) {
@@ -159,8 +160,10 @@ export async function getPersonIssues(
     const issueQty = parseFloat(String(row[7] ?? "0")) || 0;
     if (issueQty <= 0) continue;
 
-    const person = String(row[3] ?? "").trim();
-    if (person.toLowerCase() !== targetPerson) continue;
+    if (!isAdmin) {
+      const person = String(row[3] ?? "").trim();
+      if (person.toLowerCase() !== targetPerson) continue;
+    }
 
     const ts = String(row[2] ?? "");
     const yearMatch = ts.match(/\b(20\d{2})\b/);

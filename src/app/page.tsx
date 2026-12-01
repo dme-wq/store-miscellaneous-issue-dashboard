@@ -208,6 +208,7 @@ export default function PersonIssueDashboard() {
   const [selMachine, setSelMachine] = useState("__all__");
   const [selMachineID, setSelMachineID] = useState("__all__");
   const [selItem, setSelItem] = useState("__all__");
+  const [selPerson, setSelPerson] = useState("__all__");
   const [selRKD, setSelRKD] = useState("__all__");
   const [dateStart, setDateStart] = useState("");
   const [dateEnd, setDateEnd] = useState("");
@@ -347,11 +348,14 @@ export default function PersonIssueDashboard() {
     return () => clearTimeout(timer);
   }, [passcode, selectedName, loggedUser, attemptLogin]);
 
+  const isAdmin = loggedUser?.trim().toLowerCase() === "admin";
+
   const handleLogout = async () => {
     await fetch("/api/logout", { method: "POST" }).catch(() => { });
     setLoggedUser(null);
     setData([]);
     setPasscode("");
+    setSelPerson("__all__");
     setLoginError(null);
   };
 
@@ -392,6 +396,7 @@ export default function PersonIssueDashboard() {
   const machineOpts = useMemo(() => uniq("Machine Name"), [data]);
   const machineIDOpts = useMemo(() => uniq("Machine ID"), [data]);
   const itemOpts = useMemo(() => uniq("Item Name"), [data]);
+  const personOpts = useMemo(() => uniq("Person Filling Name"), [data]);
   const rkdOpts = useMemo(() => uniq("Store RKD Number"), [data]);
 
   // ── Filter + sort ────────────────────────────────────────────────────────
@@ -401,6 +406,7 @@ export default function PersonIssueDashboard() {
     if (selMachine !== "__all__") r = r.filter((x) => x["Machine Name"]?.trim() === selMachine);
     if (selMachineID !== "__all__") r = r.filter((x) => x["Machine ID"]?.trim() === selMachineID);
     if (selItem !== "__all__") r = r.filter((x) => x["Item Name"]?.trim() === selItem);
+    if (isAdmin && selPerson !== "__all__") r = r.filter((x) => x["Person Filling Name"]?.trim() === selPerson);
     if (selRKD !== "__all__") r = r.filter((x) => x["Store RKD Number"]?.trim() === selRKD);
 
     if (dateStart || dateEnd) {
@@ -433,7 +439,7 @@ export default function PersonIssueDashboard() {
       }
       return va < vb ? (sortAsc ? -1 : 1) : va > vb ? (sortAsc ? 1 : -1) : 0;
     });
-  }, [data, selDept, selMachine, selMachineID, selItem, selRKD, dateStart, dateEnd, searchTerm, sortCol, sortAsc]);
+  }, [data, selDept, selMachine, selMachineID, selItem, selPerson, isAdmin, selRKD, dateStart, dateEnd, searchTerm, sortCol, sortAsc]);
 
   const kpis = useMemo(
     () => ({
@@ -458,6 +464,7 @@ export default function PersonIssueDashboard() {
     setSelMachine("__all__");
     setSelMachineID("__all__");
     setSelItem("__all__");
+    setSelPerson("__all__");
     setSelRKD("__all__");
     setDateStart("");
     setDateEnd("");
@@ -490,22 +497,45 @@ export default function PersonIssueDashboard() {
 
     autoTable(doc, {
       startY: 22,
-      head: [["#", "Timestamp", "Department", "Item Name", "Machine", "Machine ID", "RKD Number", "Indent Qty", "Issue Qty"]],
-      body: filteredData.map((r, i) => [
-        i + 1,
-        fmtTimestampPDF(r["Timestamp"]),
-        r["Department"],
-        r["Item Name"],
-        r["Machine Name"],
-        r["Machine ID"],
-        r["Store RKD Number"],
-        fmtNum(r["Require Qty"]),
-        fmtNum(r["Issue Qty"]),
-      ]),
+      head: [
+        isAdmin
+          ? ["#", "Timestamp", "Department", "Item Name", "Machine", "Machine ID", "RKD Number", "Person", "Indent Qty", "Issue Qty"]
+          : ["#", "Timestamp", "Department", "Item Name", "Machine", "Machine ID", "RKD Number", "Indent Qty", "Issue Qty"],
+      ],
+      body: filteredData.map((r, i) =>
+        isAdmin
+          ? [
+              i + 1,
+              fmtTimestampPDF(r["Timestamp"]),
+              r["Department"],
+              r["Item Name"],
+              r["Machine Name"],
+              r["Machine ID"],
+              r["Store RKD Number"],
+              r["Person Filling Name"],
+              fmtNum(r["Require Qty"]),
+              fmtNum(r["Issue Qty"]),
+            ]
+          : [
+              i + 1,
+              fmtTimestampPDF(r["Timestamp"]),
+              r["Department"],
+              r["Item Name"],
+              r["Machine Name"],
+              r["Machine ID"],
+              r["Store RKD Number"],
+              fmtNum(r["Require Qty"]),
+              fmtNum(r["Issue Qty"]),
+            ]
+      ),
       headStyles: { fillColor: [28, 28, 30], textColor: 255, fontStyle: "bold", fontSize: 7.5 },
       bodyStyles: { fontSize: 7.5, textColor: [30, 41, 59] },
       alternateRowStyles: { fillColor: [252, 252, 246] },
-      foot: [["", "", "", "", "", "", "TOTAL", fmtNum(kpis.totalIndentQty), fmtNum(kpis.totalIssueQty)]],
+      foot: [
+        isAdmin
+          ? ["", "", "", "", "", "", "", "TOTAL", fmtNum(kpis.totalIndentQty), fmtNum(kpis.totalIssueQty)]
+          : ["", "", "", "", "", "", "TOTAL", fmtNum(kpis.totalIndentQty), fmtNum(kpis.totalIssueQty)],
+      ],
       footStyles: { fillColor: [245, 197, 32], textColor: [28, 28, 30], fontStyle: "bold", fontSize: 8 },
       margin: { left: 6, right: 6 },
     });
@@ -520,6 +550,7 @@ export default function PersonIssueDashboard() {
     { label: "Machine", key: "Machine Name" },
     { label: "Machine ID", key: "Machine ID" },
     { label: "RKD No.", key: "Store RKD Number" },
+    ...(isAdmin ? [{ label: "Person", key: "Person Filling Name" }] : []),
     { label: "Indent Qty", key: "Require Qty" },
     { label: "Issue Qty", key: "Issue Qty" },
   ];
@@ -795,6 +826,17 @@ export default function PersonIssueDashboard() {
                 ))}
               </select>
 
+              {isAdmin && (
+                <select className={styles.filterInput} value={selPerson} onChange={(e) => setSelPerson(e.target.value)}>
+                  <option value="__all__">Person (All)</option>
+                  {personOpts.map((v) => (
+                    <option key={v} value={v}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              )}
+
               <select className={styles.filterInput} value={selRKD} onChange={(e) => setSelRKD(e.target.value)}>
                 <option value="__all__">RKD No.</option>
                 {rkdOpts.map((v) => (
@@ -934,6 +976,7 @@ export default function PersonIssueDashboard() {
                         <td>
                           <span className={styles.rkdPill}>{row["Store RKD Number"] || "—"}</span>
                         </td>
+                        {isAdmin && <td>{row["Person Filling Name"] || "—"}</td>}
                         <td style={{ textAlign: "right" }}>{fmtNum(row["Require Qty"])}</td>
                         <td style={{ textAlign: "right", fontWeight: 700, color: "#0f172a" }}>
                           {fmtNum(row["Issue Qty"])}
@@ -943,7 +986,7 @@ export default function PersonIssueDashboard() {
                   </tbody>
                   <tfoot className={styles.tableFooter}>
                     <tr>
-                      <td colSpan={7} style={{ fontWeight: 800, color: "#334155", fontSize: "0.76rem", padding: "12px 14px" }}>
+                      <td colSpan={isAdmin ? 8 : 7} style={{ fontWeight: 800, color: "#334155", fontSize: "0.76rem", padding: "12px 14px" }}>
                         TOTALS — {filteredData.length} entries · {selYear}
                       </td>
                       <td style={{ textAlign: "right", fontWeight: 800, color: "#334155", padding: "12px 14px" }}>

@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import styles from "./dashboard.module.css";
+import ModernDatePicker from "@/components/ModernDatePicker";
 import {
   RefreshCw,
   Search,
@@ -803,26 +804,14 @@ export default function PersonIssueDashboard() {
                 ))}
               </select>
 
-              <div className={styles.dateRangeBox}>
-                <label htmlFor="date-from" className={styles.dateRangeLabel}>From:</label>
-                <input
-                  id="date-from"
-                  type="date"
-                  className={styles.dateRangeInput}
-                  value={dateStart}
-                  onChange={(e) => setDateStart(e.target.value)}
-                  title="Date From"
-                />
-                <label htmlFor="date-to" className={styles.dateRangeLabel}>To:</label>
-                <input
-                  id="date-to"
-                  type="date"
-                  className={styles.dateRangeInput}
-                  value={dateEnd}
-                  onChange={(e) => setDateEnd(e.target.value)}
-                  title="Date To"
-                />
-              </div>
+              <ModernDatePicker
+                dateStart={dateStart}
+                dateEnd={dateEnd}
+                onChange={(start, end) => {
+                  setDateStart(start);
+                  setDateEnd(end);
+                }}
+              />
 
               <div className={styles.filterActions}>
                 <button type="button" onClick={resetFilters} className={styles.resetBtn}>
